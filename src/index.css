@@ -1,0 +1,55 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Playfair+Display:wght@600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #172B1C;
+  background: #F5F3EA;
+  font-family: "Inter", sans-serif;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: #5E8500;
+  color: #FFFFFF;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #172B1C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #5E8500;
+  border: 2px solid #172B1C;
+  border-radius: 999px;
+}
+
+.section-shell {
+  @apply px-4 py-8 sm:px-8 sm:py-12 lg:px-16 lg:py-20;
+}
+
+.tap-target {
+  @apply min-h-11;
+}
