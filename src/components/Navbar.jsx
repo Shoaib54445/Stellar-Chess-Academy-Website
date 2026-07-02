@@ -1,22 +1,25 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import academyLogo from "../../resources/Academy logo.png";
 
 const links = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Coach", href: "#coach" },
-  { label: "Programs", href: "#programs" },
-  { label: "Benefits", href: "#benefits" },
-  { label: "Reviews", href: "#reviews" },
-  { label: "Contact", href: "#contact" }
+  { label: "Home", href: "/#home", sectionId: "home" },
+  { label: "About", href: "/#about", sectionId: "about" },
+  { label: "Coach", href: "/#coach", sectionId: "coach" },
+  { label: "Programs", href: "/#programs", sectionId: "programs" },
+  { label: "Benefits", href: "/#benefits", sectionId: "benefits" },
+  { label: "Blog", href: "/blog", sectionId: "blog" },
+  { label: "Reviews", href: "/#reviews", sectionId: "reviews" },
+  { label: "Contact", href: "/#contact", sectionId: "contact" }
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
+  const location = useLocation();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -36,8 +39,8 @@ export default function Navbar() {
       { threshold: [0.35, 0.55], rootMargin: "-20% 0px -45% 0px" }
     );
 
-    links.forEach(({ href }) => {
-      const section = document.querySelector(href);
+    links.forEach(({ sectionId }) => {
+      const section = document.getElementById(sectionId);
       if (section) observer.observe(section);
     });
 
@@ -45,9 +48,10 @@ export default function Navbar() {
   }, []);
 
   const linkClass = (href) => {
-    const id = href.slice(1);
+    const id = href === "/blog" ? "blog" : href.split("#")[1];
+    const isActive = location.pathname === "/blog" ? id === "blog" : active === id;
     return `relative flex min-h-11 items-center font-label text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:text-gold ${
-      active === id ? "text-gold after:absolute after:bottom-1 after:left-0 after:h-0.5 after:w-full after:bg-gold" : ""
+      isActive ? "text-gold after:absolute after:bottom-1 after:left-0 after:h-0.5 after:w-full after:bg-gold" : ""
     }`;
   };
 
@@ -58,7 +62,7 @@ export default function Navbar() {
       }`}
     >
       <nav className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-8 lg:h-20 lg:px-16">
-        <a href="#home" className="flex min-h-11 items-center" aria-label="Stellar Chess Academy home">
+        <a href="/" className="flex min-h-11 items-center" aria-label="Stellar Chess Academy home">
           <img
             src={academyLogo}
             alt="Stellar Chess Academy"
@@ -73,7 +77,7 @@ export default function Navbar() {
             </a>
           ))}
           <a
-            href="#contact"
+            href="/#contact"
             className="tap-target rounded-full bg-gold px-6 py-3 font-label text-xs font-extrabold uppercase tracking-[0.12em] text-navy transition hover:bg-ivory"
           >
             Book Free Trial
@@ -111,7 +115,7 @@ export default function Navbar() {
                 </a>
               ))}
               <a
-                href="#contact"
+                href="/#contact"
                 onClick={() => setOpen(false)}
                 className="mt-6 flex min-h-11 w-full items-center justify-center rounded-full bg-gold px-6 py-3 font-label text-sm font-extrabold uppercase tracking-[0.12em] text-navy"
               >

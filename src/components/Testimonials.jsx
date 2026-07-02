@@ -1,32 +1,43 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { supabase } from "../lib/supabaseClient.js";
 
-const reviews = [
+const defaultReviews = [
   {
+    id: "default-1",
     text: "Our daughter became more focused within weeks. The coaching is structured, kind, and genuinely premium.",
     name: "Priya Sharma",
-    child: "Parent of Aarav, age 9"
+    child: "Parent of Aarav, age 9",
+    rating: 5
   },
   {
+    id: "default-2",
     text: "Tournament analysis sessions changed everything for my son. He now understands why moves work.",
     name: "Rohan Kapoor",
-    child: "Parent of Vihaan, age 12"
+    child: "Parent of Vihaan, age 12",
+    rating: 5
   },
   {
+    id: "default-3",
     text: "Stellar Chess Academy gives children confidence without pressure. The classes are beautifully run.",
     name: "Meera Nair",
-    child: "Parent of Anika, age 8"
+    child: "Parent of Anika, age 8",
+    rating: 5
   },
   {
+    id: "default-4",
     text: "The coaches balance fundamentals and competition prep perfectly. We saw real progress in three months.",
     name: "Siddharth Rao",
-    child: "Parent of Kabir, age 11"
+    child: "Parent of Kabir, age 11",
+    rating: 5
   },
   {
+    id: "default-5",
     text: "My child looks forward to every class. The feedback after each game is practical and encouraging.",
     name: "Nisha Iyer",
-    child: "Parent of Tara, age 10"
+    child: "Parent of Tara, age 10",
+    rating: 5
   }
 ];
 
@@ -37,12 +48,29 @@ function getVisibleCount() {
 }
 
 export default function Testimonials() {
+  const [reviews, setReviews] = useState(defaultReviews);
   const [visible, setVisible] = useState(1);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
 
-  const maxIndex = useMemo(() => Math.max(0, reviews.length - visible), [visible]);
+  const maxIndex = useMemo(() => Math.max(0, reviews.length - visible), [reviews.length, visible]);
+
+  useEffect(() => {
+    async function fetchReviews() {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from("reviews")
+        .select("id,text,name,child,rating,priority,active,created_at")
+        .eq("active", true)
+        .order("priority", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (!error && data?.length) setReviews(data);
+    }
+
+    fetchReviews();
+  }, []);
 
   useEffect(() => {
     const update = () => setVisible(getVisibleCount());
@@ -105,12 +133,12 @@ export default function Testimonials() {
             style={{ transform: `translateX(-${index * (100 / visible)}%)` }}
           >
             {reviews.map((review) => (
-              <article key={review.name} className="shrink-0 px-2" style={{ width: `${100 / visible}%` }}>
+              <article key={review.id || review.name} className="shrink-0 px-2" style={{ width: `${100 / visible}%` }}>
                 <div className="h-full border border-gold/50 bg-white/[0.07] p-6 shadow-xl backdrop-blur-md">
                   <div className="font-heading text-6xl leading-none text-gold">&ldquo;</div>
                   <p className="min-h-32 text-sm italic leading-7 text-white sm:text-base lg:text-lg">{review.text}</p>
-                  <div className="mt-5 text-gold" aria-label="Five star rating">
-                    ★★★★★
+                  <div className="mt-5 text-gold" aria-label={`${review.rating || 5} star rating`}>
+                    {"★".repeat(review.rating || 5)}
                   </div>
                   <div className="my-5 h-px bg-gold/50" />
                   <p className="font-label text-sm font-extrabold uppercase tracking-[0.12em] text-white">

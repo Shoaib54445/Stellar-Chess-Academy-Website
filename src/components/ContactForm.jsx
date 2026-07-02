@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Facebook, Instagram, Mail, MapPin, Phone, Send, Youtube } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { supabase } from "../lib/supabaseClient.js";
 
 const contact = [
   { icon: Phone, label: "+91 7017520943" },
@@ -32,9 +33,48 @@ const socialLinks = [
 
 export default function ContactForm() {
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     event.preventDefault();
+    setError("");
+    setSaving(true);
+
+    const form = new FormData(event.currentTarget);
+    const payload = {
+      name: form.get("name")?.toString().trim(),
+      email: form.get("email")?.toString().trim() || null,
+      phone: form.get("phone")?.toString().trim(),
+      message: form.get("message")?.toString().trim() || null
+    };
+
+    if (!payload.name || !payload.phone) {
+      setSaving(false);
+      setError("Full name and phone number are required.");
+      return;
+    }
+
+    if (!supabase) {
+      setSaving(false);
+      setError("Contact form is not configured yet.");
+      return;
+    }
+
+    const { error: submitError } = await supabase.from("contact_submissions").insert(payload);
+    setSaving(false);
+
+    if (submitError) {
+      const isDuplicate =
+        submitError.code === "23505" || submitError.message.toLowerCase().includes("duplicate");
+      setError(
+        isDuplicate
+          ? "This enquiry has already been submitted recently. We will contact you soon."
+          : submitError.message
+      );
+      return;
+    }
+
     setSent(true);
     event.currentTarget.reset();
     window.setTimeout(() => setSent(false), 3500);
@@ -118,21 +158,27 @@ export default function ContactForm() {
               </motion.div>
             )}
           </AnimatePresence>
+          {error && (
+            <p className="mb-4 bg-white px-5 py-3 text-sm font-semibold text-navy shadow-lg">
+              {error}
+            </p>
+          )}
           <form onSubmit={onSubmit} className="border-t-4 border-gold bg-white p-6 shadow-2xl sm:p-8">
             <div className="grid gap-5 sm:grid-cols-2">
-              <input className="min-h-11 border-0 border-b border-gold/60 bg-transparent px-1 py-3 outline-none focus:border-navy" name="name" placeholder="Full Name" required />
-              <input className="min-h-11 border-0 border-b border-gold/60 bg-transparent px-1 py-3 outline-none focus:border-navy" name="email" type="email" placeholder="Email" required />
-              <input className="min-h-11 border-0 border-b border-gold/60 bg-transparent px-1 py-3 outline-none focus:border-navy" name="phone" type="tel" placeholder="Phone" required />
+              <input className="min-h-11 border-0 border-b border-gold/60 bg-transparent px-1 py-3 outline-none focus:border-navy" name="name" placeholder="Full Name" autoComplete="name" required />
+              <input className="min-h-11 border-0 border-b border-gold/60 bg-transparent px-1 py-3 outline-none focus:border-navy" name="email" type="email" placeholder="Email" autoComplete="email" />
+              <input className="min-h-11 border-0 border-b border-gold/60 bg-transparent px-1 py-3 outline-none focus:border-navy" name="phone" type="tel" placeholder="Phone" autoComplete="tel" required />
               
               
               <textarea className="min-h-32 border-0 border-b border-gold/60 bg-transparent px-1 py-3 outline-none focus:border-navy sm:col-span-2" name="message" placeholder="Message" />
             </div>
             <button
               type="submit"
-              className="mt-8 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-gold px-8 py-3 font-label text-sm font-extrabold uppercase tracking-[0.14em] text-navy transition hover:bg-navy hover:text-gold"
+              disabled={saving}
+              className="mt-8 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-gold px-8 py-3 font-label text-sm font-extrabold uppercase tracking-[0.14em] text-navy transition hover:bg-navy hover:text-gold disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Send size={18} />
-              Submit
+              {saving ? "Submitting..." : "Submit"}
             </button>
           </form>
         </motion.div>
